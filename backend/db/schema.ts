@@ -328,6 +328,27 @@ export class Database {
     }));
   }
 
+  async getAllIncidents(): Promise<Incident[]> {
+    const all = promisify(this.db.all.bind(this.db)) as (sql: string, params?: any[]) => Promise<any[]>;
+    const rows = await all('SELECT * FROM incidents ORDER BY created_at DESC') as any[];
+
+    return rows.map((row: any) => ({
+      id: row.id,
+      type: row.type,
+      severity: row.severity,
+      status: row.status,
+      location: row.location,
+      description: row.description,
+      created_at: row.created_at,
+      resolved_at: row.resolved_at || undefined,
+      agent_plan: row.agent_plan || undefined,
+      remediation_action: row.remediation_action || undefined,
+      confidence_score: row.confidence_score || undefined,
+      blockchain_tx_hash: row.blockchain_tx_hash || undefined,
+      blockchain_block_number: row.blockchain_block_number || undefined
+    }));
+  }
+
   close(): Promise<void> {
     return new Promise((resolve, reject) => {
       this.db.close((err) => {

@@ -89,11 +89,70 @@ export function createIncidentsRouter(db: Database, agent: ADKTSAgent, simulator
   // List all incidents
   router.get('/', async (_req: Request, res: Response) => {
     try {
-      // Note: This would require a list method in Database
-      // For now, return empty array
-      res.json([]);
+      const incidents = await db.getAllIncidents();
+      res.json(incidents);
+      return;
     } catch (error) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+      return;
+    }
+  });
+
+  // Get report file path for an incident
+  router.get('/:id/report', async (req: Request, res: Response) => {
+    try {
+      const fs = require('fs');
+      const path = require('path');
+      const reportsDir = path.join(process.cwd(), 'data', 'reports');
+      
+      if (!fs.existsSync(reportsDir)) {
+        return res.status(404).json({ error: 'Reports directory not found' });
+      }
+
+      // Find report file matching incident ID
+      const files = fs.readdirSync(reportsDir);
+      const reportFile = files.find((file: string) => file.includes(req.params.id) && file.endsWith('.html'));
+      
+      if (!reportFile) {
+        return res.status(404).json({ error: 'Report not found' });
+      }
+
+      const reportPath = path.join(reportsDir, reportFile);
+      const reportUrl = `/api/incidents/${req.params.id}/report/file`;
+      
+      res.json({ 
+        incident_id: req.params.id,
+        report_path: reportPath,
+        report_url: reportUrl,
+        report_file: reportFile
+      });
+      return;
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+      return;
+    }
+  });
+
+  // Serve report file
+  router.get('/:id/report/file', async (req: Request, res: Response) => {
+    try {
+      const fs = require('fs');
+      const path = require('path');
+      const reportsDir = path.join(process.cwd(), 'data', 'reports');
+      
+      const files = fs.readdirSync(reportsDir);
+      const reportFile = files.find((file: string) => file.includes(req.params.id) && file.endsWith('.html'));
+      
+      if (!reportFile) {
+        return res.status(404).json({ error: 'Report not found' });
+      }
+
+      const reportPath = path.join(reportsDir, reportFile);
+      res.sendFile(path.resolve(reportPath));
+      return;
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+      return;
     }
   });
 

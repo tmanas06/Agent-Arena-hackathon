@@ -37,6 +37,9 @@ async function main() {
   app.use('/api/visualization', createVisualizationRouter(simulator));
   app.use('/api/blockchain', createBlockchainRouter());
 
+  // Serve report files
+  app.use('/reports', express.static(path.join(process.cwd(), 'data', 'reports')));
+
   // Root endpoint
   app.get('/', (_req, res) => {
     res.json({ 
