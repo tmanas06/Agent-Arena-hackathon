@@ -1,0 +1,101 @@
+// VALIDATE: API endpoints for incident management
+
+import { Router, Request, Response } from 'express';
+import { Database } from '../db/schema';
+import { ADKTSAgent } from '../agent/adk-ts-agent';
+import { OM1Simulator } from '../simulator/om1-simulator';
+
+export function createIncidentsRouter(db: Database, agent: ADKTSAgent, simulator: OM1Simulator): Router {
+  const router = Router();
+
+  // Create new incident
+  router.post('/', async (req: Request, res: Response) => {
+    try {
+      const { type, severity, location, description } = req.body;
+
+      if (!type || !severity || !location || !description) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const incidentId = await db.createIncident({
+        type,
+        severity,
+        location,
+        description,
+        status: 'open'
+      });
+
+      // Trigger incident in simulator if applicable
+      if (type === 'overheating' || type === 'high_memory' || type === 'offline_service' || type === 'network_anomaly') {
+        simulator.triggerIncident(type, location);
+      }
+
+      res.json({ incident_id: incidentId, status: 'created' });
+      return;
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+      return;
+    }
+  });
+
+  // Get incident
+  router.get('/:id', async (req: Request, res: Response) => {
+    try {
+      const incident = await db.getIncident(req.params.id);
+      if (!incident) {
+        res.status(404).json({ error: 'Incident not found' });
+        return;
+      }
+      res.json(incident);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // Trigger agent investigation
+  router.post('/:id/investigate', async (req: Request, res: Response) => {
+    try {
+      const incident = await db.getIncident(req.params.id);
+      if (!incident) {
+        res.status(404).json({ error: 'Incident not found' });
+        return;
+      }
+
+      // Update status
+      await db.updateIncident(req.params.id, { status: 'investigating' });
+
+      // Start agent investigation (async)
+      agent.handleIncident(req.params.id).catch(err => {
+        console.error(`Agent investigation error for ${req.params.id}:`, err);
+      });
+
+      res.json({ status: 'investigation_started', incident_id: req.params.id });
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // Get incident executions
+  router.get('/:id/executions', async (req: Request, res: Response) => {
+    try {
+      const executions = await db.getExecutions(req.params.id);
+      res.json(executions);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // List all incidents
+  router.get('/', async (_req: Request, res: Response) => {
+    try {
+      // Note: This would require a list method in Database
+      // For now, return empty array
+      res.json([]);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  return router;
+}
+
