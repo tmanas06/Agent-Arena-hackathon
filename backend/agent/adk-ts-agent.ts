@@ -51,7 +51,7 @@ export class ADKTSAgent {
   }
 
   // Main autonomous loop
-  async handleIncident(incidentId: string): Promise<{ success: boolean; reportPath?: string; error?: string }> {
+  async handleIncident(incidentId: string): Promise<{ success: boolean; reportPath?: string; blockchainTxHash?: string; error?: string }> {
     try {
       const incident = await this.db.getIncident(incidentId);
       if (!incident) {
@@ -93,9 +93,53 @@ export class ADKTSAgent {
       // Generate report
       const reportPath = await this.reportGenerator.generateReport(incidentId, this.capturedImages);
 
-      console.log(`[AGENT] Incident ${incidentId} ${finalStatus}. Report: ${reportPath}`);
+      // Record on blockchain if resolution was successful
+      let blockchainTxHash: string | undefined;
+      if (verificationResult.success) {
+        try {
+            const { getBlockchainService } = await import('../web3/blockchain-service');
+            const blockchainService = getBlockchainService();
+            if (blockchainService.isBlockchainConnected()) {
+              console.log(`[BLOCKCHAIN] Recording incident ${incidentId} on blockchain...`);
+              
+              const reportSummary = await this.reportGenerator.generateSummary(incidentId);
+              const blockchainData = {
+              incidentId,
+              incidentType: incident.type,
+              location: incident.location,
+              rootCause: analysis.root_cause,
+              actionsTaken: analysis.remediation_action.action,
+              confidenceScore: verificationResult.confidence,
+              reportHash: '',
+              timestamp: Date.now()
+            };
 
-      return { success: verificationResult.success, reportPath };
+            const tx = await blockchainService.recordIncident(blockchainData, reportSummary);
+            blockchainTxHash = tx.hash;
+            
+            // Store blockchain transaction in database
+            await this.db.updateIncident(incidentId, {
+              blockchain_tx_hash: tx.hash,
+              blockchain_block_number: tx.blockNumber
+            });
+            
+            console.log(`[BLOCKCHAIN] ✅ Incident recorded on blockchain: ${tx.hash}`);
+            console.log(`[BLOCKCHAIN] Block: ${tx.blockNumber}, Confirmations: ${tx.confirmations}`);
+          } else {
+            console.warn('[BLOCKCHAIN] Blockchain not connected - skipping on-chain recording');
+          }
+        } catch (error) {
+          console.error(`[BLOCKCHAIN] Failed to record on blockchain:`, error);
+          // Don't fail the whole operation if blockchain recording fails
+        }
+      }
+
+      console.log(`[AGENT] Incident ${incidentId} ${finalStatus}. Report: ${reportPath}`);
+      if (blockchainTxHash) {
+        console.log(`[AGENT] Blockchain TX: ${blockchainTxHash}`);
+      }
+
+      return { success: verificationResult.success, reportPath, blockchainTxHash };
 
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Unknown error';

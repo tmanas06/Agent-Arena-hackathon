@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import IncidentPanel from '../components/IncidentPanel';
 import PlanVisualization from '../components/PlanVisualization';
+import BlockchainPanel from '../components/BlockchainPanel';
 
 const API_BASE = 'http://localhost:3000/api';
 
@@ -72,7 +73,7 @@ const Dashboard: React.FC = () => {
 
       <div style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
+        gridTemplateColumns: '1fr 1fr 1fr',
         gap: '20px',
         marginBottom: '30px'
       }}>
@@ -155,6 +156,7 @@ const Dashboard: React.FC = () => {
             Click an incident button above to trigger an autonomous investigation
           </p>
         </div>
+        <BlockchainPanel />
       </div>
 
       {selectedIncident && (

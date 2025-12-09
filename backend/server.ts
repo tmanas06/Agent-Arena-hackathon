@@ -10,6 +10,7 @@ import { ADKTSAgent } from './agent/adk-ts-agent';
 import { createIncidentsRouter } from './api/incidents';
 import { createRobotStatusRouter } from './api/robot-status';
 import { createVisualizationRouter } from './api/visualization';
+import { createBlockchainRouter } from './api/blockchain';
 import path from 'path';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
@@ -34,6 +35,7 @@ async function main() {
   app.use('/api/incidents', createIncidentsRouter(db, agent, simulator));
   app.use('/api/robot', createRobotStatusRouter(db, simulator));
   app.use('/api/visualization', createVisualizationRouter(simulator));
+  app.use('/api/blockchain', createBlockchainRouter());
 
   // Root endpoint
   app.get('/', (_req, res) => {

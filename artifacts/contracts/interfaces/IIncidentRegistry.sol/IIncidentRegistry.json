@@ -1,0 +1,157 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "IIncidentRegistry",
+  "sourceName": "contracts/interfaces/IIncidentRegistry.sol",
+  "abi": [
+    {
+      "inputs": [],
+      "name": "getAllIncidentIds",
+      "outputs": [
+        {
+          "internalType": "string[]",
+          "name": "",
+          "type": "string[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_incidentId",
+          "type": "string"
+        }
+      ],
+      "name": "getIncident",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "string",
+              "name": "incidentId",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "incidentType",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "location",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "rootCause",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "actionsTaken",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "confidenceScore",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "timestamp",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "reportHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct IIncidentRegistry.Incident",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_incidentId",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_incidentType",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_location",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_rootCause",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_actionsTaken",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_confidenceScore",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_reportHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "recordIncident",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_incidentId",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "_hash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "verifyIncidentHash",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

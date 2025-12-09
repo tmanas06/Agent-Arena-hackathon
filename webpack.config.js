@@ -43,7 +43,7 @@ module.exports = {
     historyApiFallback: true,
     allowedHosts: 'all',
     headers: {
-      'Content-Security-Policy': "default-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:3000 ws://localhost:8080 http://localhost:3001; connect-src 'self' http://localhost:3000 ws://localhost:8080 http://localhost:3001; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: http://localhost:3000; font-src 'self' data:;"
+      'Content-Security-Policy': "default-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:3000 ws://localhost:8080 http://localhost:3001 https://*.infura.io https://*.alchemy.com; connect-src 'self' http://localhost:3000 ws://localhost:8080 http://localhost:3001 https://*.infura.io https://*.alchemy.com https://*.etherscan.io https://sepolia.etherscan.io wss://*.infura.io wss://*.alchemy.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.ethereum.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:;"
     }
   }
 };

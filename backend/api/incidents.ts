@@ -4,6 +4,7 @@ import { Router, Request, Response } from 'express';
 import { Database } from '../db/schema';
 import { ADKTSAgent } from '../agent/adk-ts-agent';
 import { OM1Simulator } from '../simulator/om1-simulator';
+import { getBlockchainService } from '../web3/blockchain-service';
 
 export function createIncidentsRouter(db: Database, agent: ADKTSAgent, simulator: OM1Simulator): Router {
   const router = Router();
@@ -93,6 +94,66 @@ export function createIncidentsRouter(db: Database, agent: ADKTSAgent, simulator
       res.json([]);
     } catch (error) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // Get incident from blockchain
+  router.get('/blockchain/:id', async (req: Request, res: Response) => {
+    try {
+      const blockchainService = getBlockchainService();
+      if (!blockchainService.isBlockchainConnected()) {
+        return res.status(503).json({ error: 'Blockchain not connected' });
+      }
+
+      const incident = await blockchainService.getIncident(req.params.id);
+      res.json(incident);
+      return;
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+      return;
+    }
+  });
+
+  // List all blockchain incidents
+  router.get('/blockchain', async (_req: Request, res: Response) => {
+    try {
+      const blockchainService = getBlockchainService();
+      if (!blockchainService.isBlockchainConnected()) {
+        return res.status(503).json({ error: 'Blockchain not connected' });
+      }
+
+      const incidentIds = await blockchainService.getAllIncidentIds();
+      const incidents = await Promise.all(
+        incidentIds.map(id => blockchainService.getIncident(id).catch(() => null))
+      );
+      
+      res.json(incidents.filter(i => i !== null));
+      return;
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+      return;
+    }
+  });
+
+  // Verify incident integrity
+  router.post('/verify', async (req: Request, res: Response) => {
+    try {
+      const { incidentId, hash } = req.body;
+      if (!incidentId || !hash) {
+        return res.status(400).json({ error: 'Missing incidentId or hash' });
+      }
+
+      const blockchainService = getBlockchainService();
+      if (!blockchainService.isBlockchainConnected()) {
+        return res.status(503).json({ error: 'Blockchain not connected' });
+      }
+
+      const isValid = await blockchainService.verifyIncidentHash(incidentId, hash);
+      res.json({ valid: isValid, incidentId, hash });
+      return;
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+      return;
     }
   });
 

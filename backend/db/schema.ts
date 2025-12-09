@@ -15,6 +15,8 @@ export interface Incident {
   agent_plan?: string;
   remediation_action?: string;
   confidence_score?: number;
+  blockchain_tx_hash?: string;
+  blockchain_block_number?: number;
 }
 
 export interface RobotState {
@@ -79,7 +81,9 @@ export class Database {
         resolved_at TEXT,
         agent_plan TEXT,
         remediation_action TEXT,
-        confidence_score REAL
+        confidence_score REAL,
+        blockchain_tx_hash TEXT,
+        blockchain_block_number INTEGER
       )
     `);
 
@@ -145,11 +149,12 @@ export class Database {
     const id = `incident-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const createdAt = new Date().toISOString();
 
-    await run(`
+      await run(`
       INSERT INTO incidents (
         id, type, severity, status, location, description,
-        created_at, agent_plan, remediation_action, confidence_score
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        created_at, agent_plan, remediation_action, confidence_score,
+        blockchain_tx_hash, blockchain_block_number
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       id,
       incident.type,
@@ -160,7 +165,9 @@ export class Database {
       createdAt,
       incident.agent_plan || null,
       incident.remediation_action || null,
-      incident.confidence_score || null
+      incident.confidence_score || null,
+      incident.blockchain_tx_hash || null,
+      incident.blockchain_block_number || null
     ]);
 
     return id;
@@ -182,7 +189,9 @@ export class Database {
       resolved_at: row.resolved_at || undefined,
       agent_plan: row.agent_plan || undefined,
       remediation_action: row.remediation_action || undefined,
-      confidence_score: row.confidence_score || undefined
+      confidence_score: row.confidence_score || undefined,
+      blockchain_tx_hash: row.blockchain_tx_hash || undefined,
+      blockchain_block_number: row.blockchain_block_number || undefined
     };
   }
 
@@ -210,6 +219,14 @@ export class Database {
     if (updates.resolved_at !== undefined) {
       fields.push('resolved_at = ?');
       values.push(updates.resolved_at);
+    }
+    if (updates.blockchain_tx_hash !== undefined) {
+      fields.push('blockchain_tx_hash = ?');
+      values.push(updates.blockchain_tx_hash);
+    }
+    if (updates.blockchain_block_number !== undefined) {
+      fields.push('blockchain_block_number = ?');
+      values.push(updates.blockchain_block_number);
     }
 
     if (fields.length === 0) return;
